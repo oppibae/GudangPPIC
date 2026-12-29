@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="GudangCard PWA — Simulasi Gudang Material 78 Slot L-Terbalik, Stockcard Digital & BAST Serah Terima KMI.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GudangCard">
+  <title>GudangCard PWA — Simulasi Gudang Material &amp; Stockcard</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon-fg.svg">
+  <link rel="apple-touch-icon" href="./icon-fg.svg">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --primary-text: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --empty: #94a3b8;
+      --empty-soft: #e2e8f0;
+      --info: #0284c7;
+      --info-soft: #e0f2fe;
+      --map-bg: #e2e8f0;
+      --floor: #F7DC6F;
+      --floor-stroke: #b7950b;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #38bdf8;
+      --primary-text: #0f172a;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.2);
+      --ok-soft: rgba(22, 163, 74, 0.2);
+      --warn-soft: rgba(217, 119, 6, 0.2);
+      --danger-soft: rgba(220, 38, 38, 0.2);
+      --empty-soft: rgba(148, 163, 184, 0.18);
+      --info-soft: rgba(2, 132, 199, 0.22);
+      --map-bg: #0f172a;
+      --floor: #d4b84a;
+      --floor-stroke: #8a7010;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 14px;
+      padding-bottom: 24px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Nav Tabs */
+    .navtabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 40;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .navtabs::-webkit-scrollbar { display: none; }
+    .navtabs-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      padding: 6px 12px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { background: var(--surface-2); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    /* Container & Views */
+    .container { max-width: 1320px; margin: 14px auto; padding: 0 12px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi.ok { border-left-color: var(--ok); }
+    .kpi.warn { border-left-color: var(--warn); }
+    .kpi.danger { border-left-color: var(--danger); }
+    .kpi.info { border-left-color: var(--info); }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin: 2px 0; }
+    .kpi-note { font-size: 11px; color: var(--muted); }
+
+    .two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-warn { background: var(--warn); border-color: var(--warn); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-dark { background: #1e293b; border-color: #334155; color: #f8fafc; }
+    .btn-install { background: #f59e0b; border-color: #f59e0b; color: #0f172a; display: none; }
+    .btn-install.show { display: inline-flex; }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-ok { background: var(--ok-soft); color: var(--ok); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+    .b-empty { background: var(--empty-soft); color: var(--muted); }
+    .b-info { background: var(--info-soft); color: var(--info); }
+    .b-accent { background: var(--accent-soft); color: var(--accent); }
+
+    /* Area Progress Bars */
+    .area-row { margin-bottom: 10px; }
+    .area-row-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; font-weight: 600; }
+    .progress { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--ok); transition: width 0.25s; }
+
+    /* Warehouse Map */
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .map-viewport {
+      background: var(--map-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: auto;
+      padding: 10px;
+      max-height: 70vh;
+    }
+    .map-zoom-wrap {
+      transform-origin: top left;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+    #warehouseSvg {
+      display: block;
+      width: 1090px;
+      height: auto;
+      user-select: none;
+    }
+    .slot-group { cursor: pointer; }
+    .slot-group:hover .slot-rect { stroke: #0f172a; stroke-width: 2.6; filter: brightness(1.06); }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid rgba(0,0,0,0.2); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 600px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-2); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Signature Pads */
+    .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    @media (max-width: 680px) { .sig-grid { grid-template-columns: 1fr; } }
+    .sig-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: var(--surface-2);
+    }
+    .sig-box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 700; }
+    .sig-canvas {
+      width: 100%;
+      height: 130px;
+      background: #ffffff;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Sub-tabs */
+    .subtabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .bast-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+    .bast-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      border: 1px solid var(--border);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Printable BAST Sheet */
+    .bast-doc {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #0f172a;
+      padding: 18px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .bast-doc-header {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .bast-doc-table { width: 100%; border-collapse: collapse; margin: 10px 0; min-width: 0; }
+    .bast-doc-table th, .bast-doc-table td { border: 1px solid #475569; padding: 6px 8px; color: #0f172a; background: #fff; }
+    .bast-doc-sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; text-align: center; }
+    .bast-doc-sigs img { max-height: 85px; margin: 6px auto; display: block; border-bottom: 1px solid #334155; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      z-index: 200;
+      transition: transform 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Quick simulation chips */
+    .sim-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .quick-list { display: flex; flex-direction: column; gap: 6px; }
+    .quick-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      font-size: 12.5px;
+    }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    /* Print */
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0; }
+      .topbar, .navtabs, .no-print, .modal-head, .modal-foot, .toast { display: none !important; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+      .modal-backdrop.open { position: static; background: none; padding: 0; display: block; }
+      .modal { max-width: 100%; max-height: none; border: none; box-shadow: none; padding: 0; }
+      body.printing-bast .view { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="./icon-fg.svg" alt="GudangCard">
+        <div>
+          <div class="brand-title">GudangCard PWA</div>
+          <div class="brand-sub">Simulasi Gudang Material &amp; Stockcard &bull; PT. Kitada Manufacturing Indonesia</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-install" class="btn btn-sm btn-install" type="button">⬇ Install App</button>
+        <button id="btn-theme" class="btn btn-sm btn-dark" type="button" title="Ganti Mode Terang / Gelap">🌙 Gelap</button>
+        <button id="btn-settings" class="btn btn-sm btn-dark" type="button">⚙ Data &amp; Backup</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="navtabs no-print">
+    <div class="navtabs-inner">
+      <button class="tab-btn active" data-tab="dashboard" type="button">📊 Dasbor</button>
+      <button class="tab-btn" data-tab="map" type="button">🗺 Denah 78 Slot</button>
+      <button class="tab-btn" data-tab="bast" type="button">✍️ BAST &amp; Transaksi</button>
+      <button class="tab-btn" data-tab="stockcard" type="button">📋 Stockcard Digital</button>
+      <button class="tab-btn" data-tab="history" type="button">🕘 Mutasi &amp; Arsip BAST</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Kontrol Simulasi Cepat</div>
+            <div class="card-sub">Jalankan skenario penerimaan supplier atau supply produksi lengkap dengan animasi troli</div>
+          </div>
+        </div>
+        <div class="sim-actions">
+          <button class="btn btn-ok" type="button" onclick="simQuick('IN','PT Golden')">🚚 Simulasi IN — PT Golden</button>
+          <button class="btn btn-ok" type="button" onclick="simQuick('IN','PT Mutiha')">🚚 Simulasi IN — PT Mutiha</button>
+          <button class="btn btn-warn" type="button" onclick="simQuick('OUT','Line Produksi')">🏭 Simulasi OUT — Supply Line</button>
+          <button class="btn btn-primary" type="button" onclick="switchTab('map'); runDemoTrolley();">🛒 Jalankan Animasi Troli</button>
+          <button class="btn" type="button" onclick="switchTab('bast')">➕ Buat BAST Baru</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Kapasitas &amp; Status per Area (78 Slot)</div>
+              <div class="card-sub">AREA 1–3: 18 slot &bull; AREA 4: 8 slot &bull; AREA 5: 12 slot &bull; AREA 6: 4 slot</div>
+            </div>
+          </div>
+          <div id="areaSummary"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Slot Kritis / Menipis Prioritas</div>
+              <div class="card-sub">Merah &lt; 1 hari &bull; Kuning &lt; 3 hari (asumsi <span id="dashShiftInfo">2</span> shift/hari)</div>
+            </div>
+            <button class="btn btn-sm" type="button" onclick="switchTab('map')">Buka Denah</button>
+          </div>
+          <div id="alertList" class="quick-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Aktivitas Mutasi Terakhir</div>
+            <div class="card-sub">5 transaksi terbaru yang tercatat pada Stockcard &amp; BAST</div>
+          </div>
+          <button class="btn btn-sm" type="button" onclick="switchTab('history')">Lihat Semua</button>
+        </div>
+        <div id="recentLogs" class="quick-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: WAREHOUSE MAP -->
+    <section id="view-map" class="view">
+      <div class="card">
+        <div class="map-toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-sm" type="button" onclick="zoomMap(-0.15)">➖ Zoom</button>
+            <button class="btn btn-sm" type="button" onclick="resetZoom()">100%</button>
+            <button class="btn btn-sm" type="button" onclick="zoomMap(0.15)">➕ Zoom</button>
+            <button class="btn btn-sm" type="button" id="btnToggleLabels" onclick="toggleAreaLabels()">🏷 Sembunyikan Label Area</button>
+            <button class="btn btn-sm btn-primary" type="button" onclick="runDemoTrolley()">🛒 Simulasi Troli</button>
+          </div>
+          <div class="toolbar-group">
+            <select id="mapColorMode" onchange="renderMap()" style="width:auto;">
+              <option value="status">Warna: Status Stok</option>
+              <option value="model">Warna: Model Part</option>
+            </select>
+            <select id="mapFilterModel" onchange="renderMap()" style="width:auto;">
+              <option value="ALL">Semua Model</option>
+              <option value="5J45">Model 5J45</option>
+              <option value="5H45">Model 5H45</option>
+              <option value="4L45W">Model 4L45W</option>
+              <option value="5JP5">Model 5JP5</option>
+              <option value="5P45">Model 5P45</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="map-viewport" id="mapViewport">
+          <div class="map-zoom-wrap" id="mapZoomWrap">
+            <svg id="warehouseSvg" viewBox="0 0 1100 650" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+
+        <div class="legend" id="mapLegend"></div>
+        <div class="card-sub" style="margin-top:6px;">
+          💡 Klik slot mana saja pada denah L-Terbalik untuk melihat/mengedit detail part, berat, cycle time, kebutuhan per shift, stok, atau langsung membuat BAST.
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: BAST & TRANSACTION -->
+    <section id="view-bast" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Form Transaksi Material &amp; BAST Digital</div>
+            <div class="card-sub">Setiap transaksi otomatis memperbarui stok slot, Stockcard digital, log mutasi, dan memicu animasi troli</div>
+          </div>
+          <span class="badge b-info" id="previewBastNo">BAST/KMI/AUTO</span>
+        </div>
+
+        <form id="bastForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="txType">Jenis Transaksi</label>
+              <select id="txType" required>
+                <option value="IN">IN — Penerimaan Material / Return</option>
+                <option value="OUT">OUT — Supply ke Produksi / Keluar</option>
+                <option value="TRF">TRF — Transfer Antar Slot</option>
+                <option value="ADJ">ADJ — Penyesuaian STO (Set Stok Akhir)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="txSlot">Slot Asal / Utama</label>
+              <select id="txSlot" required></select>
+            </div>
+            <div class="field hidden" id="txTargetWrap">
+              <label for="txTargetSlot">Slot Tujuan (Khusus TRF)</label>
+              <select id="txTargetSlot"></select>
+            </div>
+            <div class="field">
+              <label for="txBoxType">Jenis Box</label>
+              <select id="txBoxType">
+                <option value="Box Kardus">Box Kardus</option>
+                <option value="Box Standar">Box Standar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="txBoxes">Jumlah Box</label>
+              <input id="txBoxes" type="number" min="0" step="1" value="1" required>
+            </div>
+            <div class="field">
+              <label for="txQty">Jumlah Pcs (otomatis dari Qty/Box)</label>
+              <input id="txQty" type="number" min="1" step="1" required>
+            </div>
+            <div class="field">
+              <label for="txParty">Supplier / Tujuan / Referensi</label>
+              <input id="txParty" list="partyPresets" value="PT Golden" placeholder="PT Golden / PT Mutiha / Line Produksi" required>
+              <datalist id="partyPresets">
+                <option value="PT Golden">
+                <option value="PT Mutiha Impact Colour">
+                <option value="Line Produksi">
+                <option value="Area Repacking">
+                <option value="Stock Opname (STO)">
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="txPic">Petugas Serah Terima (PIC)</label>
+              <select id="txPic">
+                <option value="Edy">Edy</option>
+                <option value="Hildan">Hildan</option>
+                <option value="Repacking">Repacking</option>
+                <option value="CUSTOM">Nama Lain...</option>
+              </select>
+            </div>
+            <div class="field hidden" id="txPicCustomWrap">
+              <label for="txPicCustom">Nama PIC Lainnya</label>
+              <input id="txPicCustom" type="text" placeholder="Ketik nama petugas">
+            </div>
+            <div class="field">
+              <label for="txPpic">Petugas PPIC</label>
+              <input id="txPpic" type="text" value="Arrofi" required>
+            </div>
+            <div class="field full">
+              <label for="txNotes">Catatan / No. Surat Jalan / Lot</label>
+              <input id="txNotes" type="text" placeholder="Contoh: SJ-20261229-01, kondisi box bagus, label FIFO terpasang">
+            </div>
+          </div>
+
+          <div id="txSlotHint" class="card-sub" style="margin-top:8px; padding:8px 10px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;"></div>
+
+          <div class="sig-grid">
+            <div class="sig-box">
+              <div class="sig-box-head">
+                <span id="sigLeftTitle">Tanda Tangan Yang Menyerahkan (PIC)</span>
+                <button type="button" class="btn btn-sm" onclick="clearSig('sigLeft')">Hapus TTD</button>
+              </div>
+              <canvas id="sigLeft" class="sig-canvas"></canvas>
+            </div>
+            <div class="sig-box">
+              <div class="sig-box-head">
+                <span id="sigRightTitle">Tanda Tangan Yang Menerima (PPIC)</span>
+                <button type="button" class="btn btn-sm" onclick="clearSig('sigRight')">Hapus TTD</button>
+              </div>
+              <canvas id="sigRight" class="sig-canvas"></canvas>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="submit" class="btn btn-primary">💾 Simpan Transaksi &amp; Terbitkan BAST</button>
+            <button type="button" class="btn" onclick="clearBothSigs()">Bersihkan Semua TTD</button>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; cursor:pointer;">
+              <input type="checkbox" id="txAnimateMap" checked style="width:auto;">
+              Tampilkan animasi troli di denah setelah simpan
+            </label>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 4: STOCKCARD -->
+    <section id="view-stockcard" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Stockcard Digital per Slot</div>
+            <div class="card-sub">Pantau kartu stok kronologis (Masuk, Keluar, Saldo Pcs &amp; Box)</div>
+          </div>
+          <div class="toolbar-group no-print">
+            <button class="btn btn-sm" type="button" onclick="exportStockcardCSV()">📥 Export CSV</button>
+            <button class="btn btn-sm" type="button" onclick="window.print()">🖨 Cetak</button>
+          </div>
+        </div>
+
+        <div class="form-grid no-print" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="scAreaFilter">Filter Area</label>
+            <select id="scAreaFilter" onchange="populateStockcardSelect()">
+              <option value="ALL">Semua Area (1–6)</option>
+              <option value="1">AREA 1 (18 Slot)</option>
+              <option value="2">AREA 2 (18 Slot)</option>
+              <option value="3">AREA 3 (18 Slot)</option>
+              <option value="4">AREA 4 (8 Slot)</option>
+              <option value="5">AREA 5 (12 Slot)</option>
+              <option value="6">AREA 6 (4 Slot)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="scSlotSelect">Pilih Slot / Part</label>
+            <select id="scSlotSelect" onchange="renderStockcard()"></select>
+          </div>
+        </div>
+
+        <div id="scHeaderInfo" class="card-sub" style="margin-bottom:10px; padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>No. BAST / Ref</th>
+                <th>Jenis</th>
+                <th>Keterangan / Pihak</th>
+                <th>PIC / PPIC</th>
+                <th class="num">Masuk (Pcs)</th>
+                <th class="num">Keluar (Pcs)</th>
+                <th class="num">Saldo (Pcs)</th>
+                <th class="num">Saldo (Box)</th>
+              </tr>
+            </thead>
+            <tbody id="scTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: HISTORY & BAST ARCHIVE -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="subtabs">
+            <button class="btn btn-sm btn-primary" id="subLogBtn" type="button" onclick="switchHistorySub('log')">Log Mutasi</button>
+            <button class="btn btn-sm" id="subBastBtn" type="button" onclick="switchHistorySub('bast')">Arsip BAST Digital</button>
+          </div>
+          <div class="toolbar-group no-print">
+            <button class="btn btn-sm" type="button" onclick="exportMutasiCSV()">📥 Export CSV Mutasi</button>
+          </div>
+        </div>
+
+        <div id="histLogPanel">
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="logTypeFilter">Filter Jenis</label>
+              <select id="logTypeFilter" onchange="renderHistory()">
+                <option value="ALL">Semua Jenis</option>
+                <option value="IN">IN (Masuk)</option>
+                <option value="OUT">OUT (Keluar)</option>
+                <option value="TRF">TRF (Transfer)</option>
+                <option value="ADJ">ADJ (Adjustment STO)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="logSearch">Cari (Slot / Part / Supplier / PIC / No. BAST)</label>
+              <input id="logSearch" type="text" placeholder="Ketik kata kunci..." oninput="renderHistory()">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>No. BAST</th>
+                  <th>Jenis</th>
+                  <th>Slot</th>
+                  <th>Kode &amp; Nama Part</th>
+                  <th class="num">Qty (Pcs)</th>
+                  <th class="num">Box</th>
+                  <th>Pihak</th>
+                  <th>PIC / PPIC</th>
+                  <th class="no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="histTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="histBastPanel" class="hidden">
+          <div class="bast-cards" id="bastArchiveGrid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: SLOT DETAIL & EDIT -->
+  <div id="slotModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="card-title" id="smTitle">Detail Slot</div>
+          <div class="card-sub" id="smSub">AREA</div>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="closeModal('slotModal')">✕</button>
+      </div>
+      <div id="smSummary" style="margin-bottom:12px;"></div>
+      <form id="slotEditForm">
+        <input type="hidden" id="seId">
+        <div class="form-grid">
+          <div class="field">
+            <label for="seModel">Model</label>
+            <select id="seModel">
+              <option value="5J45">5J45</option>
+              <option value="5H45">5H45</option>
+              <option value="4L45W">4L45W</option>
+              <option value="5JP5">5JP5</option>
+              <option value="5P45">5P45</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sePartCode">Kode Part</label>
+            <input id="sePartCode" type="text" required>
+          </div>
+          <div class="field full">
+            <label for="sePartName">Nama Part</label>
+            <input id="sePartName" type="text" required>
+          </div>
+          <div class="field">
+            <label for="seSupplier">Supplier</label>
+            <input id="seSupplier" type="text" list="partyPresets" required>
+          </div>
+          <div class="field">
+            <label for="seBoxType">Jenis Box</label>
+            <select id="seBoxType">
+              <option value="Box Kardus">Box Kardus</option>
+              <option value="Box Standar">Box Standar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="seWeight">Berat / Pcs (kg)</label>
+            <input id="seWeight" type="number" step="0.01" min="0" required>
+          </div>
+          <div class="field">
+            <label for="seCycle">Cycle Time (detik)</label>
+            <input id="seCycle" type="number" step="1" min="0" required>
+          </div>
+          <div class="field">
+            <label for="seShiftNeed">Kebutuhan / Shift (pcs)</label>
+            <input id="seShiftNeed" type="number" step="1" min="0" required>
+          </div>
+          <div class="field">
+            <label for="seQtyPerBox">Qty / Box (pcs)</label>
+            <input id="seQtyPerBox" type="number" step="1" min="1" required>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-sm" onclick="goSlotStockcard()">📋 Stockcard Slot</button>
+          <button type="button" class="btn btn-sm btn-ok" onclick="goSlotBast()">✍️ Buat BAST</button>
+          <button type="submit" class="btn btn-sm btn-primary">💾 Simpan Detail Part</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BAST PRINT PREVIEW -->
+  <div id="bastPreviewModal" class="modal-backdrop">
+    <div class="modal" style="max-width:740px;">
+      <div class="modal-head">
+        <div class="card-title">Preview Dokumen BAST Digital</div>
+        <button class="btn btn-sm" type="button" onclick="closeModal('bastPreviewModal')">✕</button>
+      </div>
+      <div id="bastDocContainer"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('bastPreviewModal')">Tutup</button>
+        <button type="button" class="btn btn-primary" onclick="printBast()">🖨 Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS / BACKUP / RESET -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <div class="card-title">Data, Backup &amp; Pengaturan</div>
+        <button class="btn btn-sm" type="button" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="cfgShifts">Jumlah Shift per Hari (untuk hitung hari stok)</label>
+          <select id="cfgShifts" onchange="updateShiftConfig()">
+            <option value="1">1 Shift / Hari</option>
+            <option value="2">2 Shift / Hari</option>
+            <option value="3">3 Shift / Hari</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Status PWA &amp; Penyimpanan</label>
+          <div id="pwaStatus" class="card-sub" style="padding:8px 10px; background:var(--surface-2); border-radius:8px; border:1px solid var(--border);"></div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">💾 Download Backup JSON Lengkap</button>
+        <label class="btn" style="cursor:pointer;">
+          📂 Restore / Import Backup JSON
+          <input type="file" id="importJsonInput" accept="application/json" style="display:none;" onchange="importBackupJSON(event)">
+        </label>
+        <button type="button" class="btn btn-danger" onclick="resetSimulation()">🔄 Reset Data Simulasi Awal</button>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal('settingsModal')">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ======================================================
+       GudangCard PWA — PT. Kitada Manufacturing Indonesia
+       78 Slot L-Terbalik (AREA 1–6) | Offline-Ready
+       ====================================================== */
+    const STORAGE_KEY = 'gudangcard_pwa_v1';
+    const THEME_KEY = 'gudangcard_theme_v1';
+
+    const AREA_SPECS = [
+      { area: 1, prefix: 'A1', cols: 6, rows: 3, count: 18, sx: 40,  sy: 68,  title: 'AREA 1 (18)' },
+      { area: 2, prefix: 'A2', cols: 6, rows: 3, count: 18, sx: 390, sy: 68,  title: 'AREA 2 (18)' },
+      { area: 3, prefix: 'A3', cols: 6, rows: 3, count: 18, sx: 740, sy: 68,  title: 'AREA 3 (18)' },
+      { area: 4, prefix: 'A4', cols: 4, rows: 2, count: 8,  sx: 40,  sy: 260, title: 'AREA 4 (8)'  },
+      { area: 5, prefix: 'A5', cols: 4, rows: 3, count: 12, sx: 40,  sy: 384, title: 'AREA 5 (12)' },
+      { area: 6, prefix: 'A6', cols: 4, rows: 1, count: 4,  sx: 40,  sy: 552, title: 'AREA 6 (4)'  }
+    ];
+    const SW = 46, SH = 38, GAP = 6;
+
+    const MODEL_COLORS = {
+      '5J45':  '#2563eb',
+      '5H45':  '#7c3aed',
+      '4L45W': '#0891b2',
+      '5JP5':  '#db2777',
+      '5P45':  '#ea580c'
+    };
+
+    const PART_TEMPLATES = [
+      { model: '5P45',  code: 'M095C211', name: 'AR Captain RH',        supplier: 'PT Golden',                 weight: 0.42, cycle: 38, shiftNeed: 60,  qtyPerBox: 20, boxType: 'Box Kardus'  },
+      { model: '5P45',  code: 'M096C211', name: 'AR Captain LH',        supplier: 'PT Golden',                 weight: 0.42, cycle: 38, shiftNeed: 60,  qtyPerBox: 20, boxType: 'Box Kardus'  },
+      { model: '5P45',  code: 'M095C201', name: 'AR Cover Cap',         supplier: 'PT Mutiha Impact Colour',   weight: 0.14, cycle: 22, shiftNeed: 120, qtyPerBox: 50, boxType: 'Box Standar' },
+      { model: '5J45',  code: 'SIM-5J01', name: 'Side Trim Garnish LH', supplier: 'PT Golden',                 weight: 0.36, cycle: 34, shiftNeed: 50,  qtyPerBox: 25, boxType: 'Box Kardus'  },
+      { model: '5J45',  code: 'SIM-5J02', name: 'Side Trim Garnish RH', supplier: 'PT Golden',                 weight: 0.36, cycle: 34, shiftNeed: 50,  qtyPerBox: 25, boxType: 'Box Kardus'  },
+      { model: '5J45',  code: 'SIM-5J03', name: 'Upper Bracket Holder', supplier: 'PT Mutiha Impact Colour',   weight: 0.21, cycle: 26, shiftNeed: 80,  qtyPerBox: 40, boxType: 'Box Standar' },
+      { model: '5H45',  code: 'SIM-5H01', name: 'Inner Door Base LH',   supplier: 'PT Mutiha Impact Colour',   weight: 0.55, cycle: 45, shiftNeed: 40,  qtyPerBox: 16, boxType: 'Box Kardus'  },
+      { model: '5H45',  code: 'SIM-5H02', name: 'Inner Door Base RH',   supplier: 'PT Mutiha Impact Colour',   weight: 0.55, cycle: 45, shiftNeed: 40,  qtyPerBox: 16, boxType: 'Box Kardus'  },
+      { model: '5H45',  code: 'SIM-5H03', name: 'Center Console Clip',  supplier: 'PT Golden',                 weight: 0.08, cycle: 18, shiftNeed: 150, qtyPerBox: 75, boxType: 'Box Standar' },
+      { model: '4L45W', code: 'SIM-4L01', name: 'Front Pillar Cover',   supplier: 'PT Golden',                 weight: 0.48, cycle: 40, shiftNeed: 45,  qtyPerBox: 20, boxType: 'Box Kardus'  },
+      { model: '4L45W', code: 'SIM-4L02', name: 'Rear Bezel Sub-Assy',  supplier: 'PT Mutiha Impact Colour',   weight: 0.33, cycle: 32, shiftNeed: 60,  qtyPerBox: 30, boxType: 'Box Kardus'  },
+      { model: '5JP5',  code: 'SIM-JP01', name: 'Duct Air Outlet L',    supplier: 'PT Mutiha Impact Colour',   weight: 0.28, cycle: 29, shiftNeed: 70,  qtyPerBox: 25, boxType: 'Box Standar' },
+      { model: '5JP5',  code: 'SIM-JP02', name: 'Duct Air Outlet R',    supplier: 'PT Golden',                 weight: 0.28, cycle: 29, shiftNeed: 70,  qtyPerBox: 25, boxType: 'Box Standar' },
+      { model: '5JP5',  code: 'SIM-JP03', name: 'Tray Mat Insert',      supplier: 'PT Golden',                 weight: 0.19, cycle: 24, shiftNeed: 90,  qtyPerBox: 30, boxType: 'Box Kardus'  }
+    ];
+
+    let state = null;
+    let mapZoom = 1;
+    let showLabels = true;
+    let trolleyAnimId = null;
+    let activeSlotId = null;
+    let deferredInstallPrompt = null;
+
+    // Utils
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const nowIso = () => new Date().toISOString();
+    function fmtTime(iso) {
+      const d = new Date(iso);
+      return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+    function todayStamp() {
+      const d = new Date();
+      return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`;
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // Seed 78 Slots
+    function createInitialState() {
+      const slots = [];
+      let globalIdx = 0;
+      const stockFactors = [4.5, 3.8, 2.2, 0.7, 5.2, 0, 3.2, 1.5, 4.0, 0.5, 3.5, 2.8];
+
+      AREA_SPECS.forEach((sp) => {
+        let num = 1;
+        for (let r = 0; r < sp.rows; r++) {
+          for (let c = 0; c < sp.cols; c++) {
+            const tpl = PART_TEMPLATES[globalIdx % PART_TEMPLATES.length];
+            const id = `${sp.prefix}-${pad2(num)}`;
+            const x = sp.sx + c * (SW + GAP);
+            const y = sp.sy + r * (SH + GAP);
+            const factor = stockFactors[globalIdx % stockFactors.length];
+            const daily = tpl.shiftNeed * 2;
+            const rawStock = factor === 0 ? 0 : Math.round((daily * factor) / tpl.qtyPerBox) * tpl.qtyPerBox;
+            const stockPcs = factor === 0 ? 0 : Math.max(tpl.qtyPerBox, rawStock);
+            slots.push({
+              id, area: sp.area, x, y,
+              model: tpl.model,
+              partCode: tpl.code,
+              partName: tpl.name,
+              supplier: tpl.supplier,
+              weight: tpl.weight,
+              cycleTime: tpl.cycle,
+              shiftNeed: tpl.shiftNeed,
+              qtyPerBox: tpl.qtyPerBox,
+              boxType: tpl.boxType,
+              stockPcs
+            });
+            num++;
+            globalIdx++;
+          }
+        }
+      });
+
+      const t0 = new Date(Date.now() - 1000 * 60 * 160).toISOString();
+      const t1 = new Date(Date.now() - 1000 * 60 * 95).toISOString();
+      const t2 = new Date(Date.now() - 1000 * 60 * 40).toISOString();
+      const sA1 = slots.find(s => s.id === 'A1-01');
+      const sA2 = slots.find(s => s.id === 'A2-03');
+      const sA4 = slots.find(s => s.id === 'A4-02');
+
+      const mutasi = [
+        {
+          id: 'M-1', time: t0, bastNo: `BAST/KMI/${todayStamp()}/001`,
+          type: 'IN', slotId: sA1.id, targetSlotId: '',
+          partCode: sA1.partCode, partName: sA1.partName, model: sA1.model,
+          qty: sA1.qtyPerBox * 4, boxes: 4, boxType: sA1.boxType,
+          party: 'PT Golden', pic: 'Edy', ppic: 'Arrofi',
+          notes: 'Penerimaan pagi, label FIFO terpasang', balanceAfter: sA1.stockPcs
+        },
+        {
+          id: 'M-2', time: t1, bastNo: `BAST/KMI/${todayStamp()}/002`,
+          type: 'IN', slotId: sA2.id, targetSlotId: '',
+          partCode: sA2.partCode, partName: sA2.partName, model: sA2.model,
+          qty: sA2.qtyPerBox * 2, boxes: 2, boxType: sA2.boxType,
+          party: 'PT Mutiha Impact Colour', pic: 'Hildan', ppic: 'Arrofi',
+          notes: 'Barang datang sesuai PO', balanceAfter: sA2.stockPcs
+        },
+        {
+          id: 'M-3', time: t2, bastNo: `BAST/KMI/${todayStamp()}/003`,
+          type: 'OUT', slotId: sA4.id, targetSlotId: '',
+          partCode: sA4.partCode, partName: sA4.partName, model: sA4.model,
+          qty: sA4.qtyPerBox * 1, boxes: 1, boxType: sA4.boxType,
+          party: 'Line Produksi', pic: 'Repacking', ppic: 'Arrofi',
+          notes: 'Supply shift 1', balanceAfter: sA4.stockPcs
+        }
+      ];
+
+      const bastList = mutasi.map((m) => ({
+        ...m, sigLeft: '', sigRight: ''
+      }));
+
+      return {
+        version: 1,
+        config: { shiftsPerDay: 2 },
+        bastSeq: 3,
+        slots,
+        mutasi,
+        bastList
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.slots) && parsed.slots.length === 78) {
+            return parsed;
+          }
+        }
+      } catch (e) { console.warn('Gagal membaca storage:', e); }
+      const fresh = createInitialState();
+      saveState(fresh);
+      return fresh;
+    }
+    function saveState(obj = state) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); }
+      catch (e) { toast('⚠️ Penyimpanan penuh/terbatas di browser.'); }
+    }
+
+    // Status Computation
+    function getSlotStatus(slot) {
+      const shifts = state.config.shiftsPerDay || 2;
+      const daily = (Number(slot.shiftNeed) || 0) * shifts;
+      const pcs = Number(slot.stockPcs) || 0;
+      const boxes = pcs / Math.max(1, Number(slot.qtyPerBox) || 1);
+      if (pcs <= 0) return { key: 'kosong', label: 'Kosong', color: '#94a3b8', badge: 'b-empty', days: 0, boxes: 0 };
+      if (daily <= 0) return { key: 'aman', label: 'Aman', color: '#16a34a', badge: 'b-ok', days: 99, boxes };
+      const days = pcs / daily;
+      if (days < 1) return { key: 'kritis', label: 'Kritis (<1 hr)', color: '#dc2626', badge: 'b-danger', days, boxes };
+      if (days < 3) return { key: 'menipis', label: 'Menipis (<3 hr)', color: '#d97706', badge: 'b-warn', days, boxes };
+      return { key: 'aman', label: 'Aman (≥3 hr)', color: '#16a34a', badge: 'b-ok', days, boxes };
+    }
+
+    function nextBastNo(peek = false) {
+      const n = state.bastSeq + 1;
+      if (!peek) state.bastSeq = n;
+      return `BAST/KMI/${todayStamp()}/${String(n).padStart(3, '0')}`;
+    }
+
+    // Tabs
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
+      if (name === 'map') renderMap();
+      if (name === 'dashboard') renderDashboard();
+      if (name === 'bast') { resizeSigCanvases(); updateTxSlotHint(); }
+      if (name === 'stockcard') renderStockcard();
+      if (name === 'history') renderHistory();
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Dashboard
+    function renderDashboard() {
+      const counts = { aman: 0, menipis: 0, kritis: 0, kosong: 0 };
+      let totalPcs = 0, totalBoxes = 0;
+      const urgent = [];
+
+      state.slots.forEach(s => {
+        const st = getSlotStatus(s);
+        counts[st.key]++;
+        totalPcs += s.stockPcs;
+        totalBoxes += st.boxes;
+        if (st.key === 'kritis' || st.key === 'menipis') urgent.push({ s, st });
+      });
+
+      const occupied = 78 - counts.kosong;
+      document.getElementById('dashShiftInfo').textContent = state.config.shiftsPerDay;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Kapasitas Gudang</div><div class="kpi-value">${occupied}/78</div><div class="kpi-note">Slot terisi (${Math.round(occupied/78*100)}%)</div></div>
+        <div class="kpi ok"><div class="kpi-label">Total Stok Fisik</div><div class="kpi-value">${fmt(totalPcs)}</div><div class="kpi-note">≈ ${fmt(Math.round(totalBoxes))} box kardus/standar</div></div>
+        <div class="kpi warn"><div class="kpi-label">Menipis (&lt;3 Hr)</div><div class="kpi-value">${counts.menipis}</div><div class="kpi-note">Segera jadwalkan PO/receiving</div></div>
+        <div class="kpi danger"><div class="kpi-label">Kritis (&lt;1 Hr)</div><div class="kpi-value">${counts.kritis}</div><div class="kpi-note">Prioritas monitoring PPIC</div></div>
+        <div class="kpi info"><div class="kpi-label">Dokumen BAST</div><div class="kpi-value">${state.bastList.length}</div><div class="kpi-note">${state.mutasi.length} log mutasi tercatat</div></div>
+      `;
+
+      // Area summary
+      let areaHtml = '';
+      AREA_SPECS.forEach(sp => {
+        const arr = state.slots.filter(s => s.area === sp.area);
+        const fill = arr.filter(s => s.stockPcs > 0).length;
+        const crit = arr.filter(s => getSlotStatus(s).key === 'kritis').length;
+        const pct = Math.round(fill / sp.count * 100);
+        areaHtml += `
+          <div class="area-row">
+            <div class="area-row-top">
+              <span>AREA ${sp.area} (${fill}/${sp.count} slot terisi)</span>
+              <span>${crit > 0 ? `<span class="badge b-danger">${crit} Kritis</span> ` : ''}${pct}%</span>
+            </div>
+            <div class="progress"><div class="progress-fill" style="width:${pct}%; background:${crit > 0 ? '#d97706' : '#16a34a'}"></div></div>
+          </div>
+        `;
+      });
+      document.getElementById('areaSummary').innerHTML = areaHtml;
+
+      // Alert list
+      urgent.sort((a, b) => a.st.days - b.st.days);
+      const alertEl = document.getElementById('alertList');
+      if (!urgent.length) {
+        alertEl.innerHTML = `<div class="muted">Semua slot yang terisi dalam kondisi aman (≥3 hari).</div>`;
+      } else {
+        alertEl.innerHTML = urgent.slice(0, 6).map(({ s, st }) => `
+          <div class="quick-item">
+            <div>
+              <strong>${esc(s.id)}</strong> &bull; ${esc(s.partCode)} <span class="muted">(${esc(s.partName)})</span>
+              <div class="card-sub">${fmt(s.stockPcs)} pcs &bull; est. ${st.days.toFixed(1)} hari &bull; ${esc(s.supplier)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="badge ${st.badge}">${st.label}</span>
+              <button class="btn btn-sm" type="button" onclick="openSlotModal('${s.id}')">Cek</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Recent logs
+      const recentEl = document.getElementById('recentLogs');
+      const rec = state.mutasi.slice().reverse().slice(0, 5);
+      recentEl.innerHTML = rec.map(m => `
+        <div class="quick-item">
+          <div>
+            <span class="badge ${m.type==='IN'?'b-ok':m.type==='OUT'?'b-warn':m.type==='TRF'?'b-info':'b-accent'}">${m.type}</span>
+            <strong>${esc(m.slotId)}${m.targetSlotId ? ' → ' + esc(m.targetSlotId) : ''}</strong> &bull; ${esc(m.partCode)} (${fmt(m.qty)} pcs / ${fmt(m.boxes)} box)
+            <div class="card-sub">${fmtTime(m.time)} &bull; ${esc(m.party)} &bull; PIC: ${esc(m.pic)} | PPIC: ${esc(m.ppic)}</div>
+          </div>
+          <span class="muted" style="font-size:11px;">${esc(m.bastNo)}</span>
+        </div>
+      `).join('');
+    }
+
+    // SVG Warehouse Map (L-Terbalik #F7DC6F, 78 slots)
+    function renderMap() {
+      const svg = document.getElementById('warehouseSvg');
+      const colorMode = document.getElementById('mapColorMode').value;
+      const filterModel = document.getElementById('mapFilterModel').value;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+      let html = `
+        <defs>
+          <filter id="boxShadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="1" stdDeviation="1" flood-opacity="0.18"/>
+          </filter>
+        </defs>
+        <!-- Area Luar Denah (Open Floor) -->
+        <rect x="0" y="0" width="1100" height="650" rx="14" fill="${isDark ? '#1e293b' : '#e2e8f0'}"/>
+        <!-- Lantai Gudang Berbentuk L-Terbalik (#F7DC6F) -->
+        <path d="M 16 16 H 1072 V 242 H 294 V 632 H 16 Z"
+              fill="${isDark ? '#d4b84a' : '#F7DC6F'}"
+              stroke="${isDark ? '#8a7010' : '#b7950b'}" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Dinding & Label Jalur Receiving -->
+        <rect x="934" y="246" width="138" height="44" rx="8" fill="#0f172a"/>
+        <text x="1003" y="266" text-anchor="middle" fill="#F7DC6F" font-size="11" font-weight="800">DOCK RECEIVING</text>
+        <text x="1003" y="281" text-anchor="middle" fill="#e2e8f0" font-size="9.5">PT Golden / PT Mutiha</text>
+
+        <rect x="316" y="246" width="136" height="44" rx="8" fill="#1e40af"/>
+        <text x="384" y="266" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">LINE PRODUKSI</text>
+        <text x="384" y="281" text-anchor="middle" fill="#dbeafe" font-size="9.5">Akses Supply / FIFO</text>
+
+        <!-- Panel Ringkasan di Ruang Terbuka Kanan Bawah -->
+        <g transform="translate(320, 314)">
+          <rect width="750" height="314" rx="14" fill="${isDark ? '#0f172a' : '#ffffff'}" stroke="${isDark ? '#334155' : '#cbd5e1'}" stroke-width="1.5"/>
+          <text x="24" y="34" fill="${isDark ? '#f8fafc' : '#0f172a'}" font-size="16" font-weight="800">GudangCard — Layout L-Terbalik (78 Slot Material)</text>
+          <text x="24" y="55" fill="${isDark ? '#94a3b8' : '#64748b'}" font-size="12">PT. Kitada Manufacturing Indonesia &bull; Petugas PPIC: Arrofi &bull; PIC: Edy, Hildan, Repacking</text>
+          <line x1="24" y1="68" x2="726" y2="68" stroke="${isDark ? '#334155' : '#e2e8f0'}"/>
+          <g font-size="12" fill="${isDark ? '#e2e8f0' : '#1e293b'}" font-weight="600">
+            <text x="24" y="96">AREA 1 — 18 Slot (A1-01 s/d A1-18)</text>
+            <text x="24" y="122">AREA 2 — 18 Slot (A2-01 s/d A2-18)</text>
+            <text x="24" y="148">AREA 3 — 18 Slot (A3-01 s/d A3-18)</text>
+            <text x="390" y="96">AREA 4 — 8 Slot (A4-01 s/d A4-08)</text>
+            <text x="390" y="122">AREA 5 — 12 Slot (A5-01 s/d A5-12)</text>
+            <text x="390" y="148">AREA 6 — 4 Slot (A6-01 s/d A6-04)</text>
+          </g>
+          <line x1="24" y1="168" x2="726" y2="168" stroke="${isDark ? '#334155' : '#e2e8f0'}"/>
+          <text x="24" y="196" fill="${isDark ? '#f8fafc' : '#0f172a'}" font-size="12.5" font-weight="700">Legenda Jalur Troli &amp; Status Slot:</text>
+          <line x1="24" y1="218" x2="88" y2="218" stroke="#111827" stroke-width="3" stroke-dasharray="6 5"/>
+          <text x="98" y="222" fill="${isDark ? '#cbd5e1' : '#334155'}" font-size="11.5">Jalur pergerakan troli (animasi otomatis saat transaksi / simulasi)</text>
+          <rect x="24" y="242" width="18" height="14" rx="3" fill="#16a34a"/>
+          <text x="48" y="253" fill="${isDark ? '#cbd5e1' : '#334155'}" font-size="11.5">Aman (≥3 hari)</text>
+          <rect x="165" y="242" width="18" height="14" rx="3" fill="#d97706"/>
+          <text x="189" y="253" fill="${isDark ? '#cbd5e1' : '#334155'}" font-size="11.5">Menipis (&lt;3 hari)</text>
+          <rect x="325" y="242" width="18" height="14" rx="3" fill="#dc2626"/>
+          <text x="349" y="253" fill="${isDark ? '#cbd5e1' : '#334155'}" font-size="11.5">Kritis (&lt;1 hari)</text>
+          <rect x="475" y="242" width="18" height="14" rx="3" fill="#94a3b8"/>
+          <text x="499" y="253" fill="${isDark ? '#cbd5e1' : '#334155'}" font-size="11.5">Kosong (0 pcs)</text>
+          <text x="24" y="290" fill="${isDark ? '#94a3b8' : '#64748b'}" font-size="11">Tip: Klik kotak slot di area kuning untuk mengedit detail SKU, berat, cycle time, &amp; kebutuhan/shift.</text>
+        </g>
+
+        <!-- Jalur Titik-Titik Hitam Pergerakan Troli -->
+        <g id="trolleyPaths" fill="none" stroke="#111827" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round">
+          <path d="M 268 218 H 1048"/>
+          <path d="M 368 218 V 86"/>
+          <path d="M 718 218 V 86"/>
+          <path d="M 268 218 V 572"/>
+          <path d="M 1003 218 V 246"/>
+          <path d="M 384 218 V 246"/>
+        </g>
+      `;
+
+      // Area Labels
+      if (showLabels) {
+        AREA_SPECS.forEach(sp => {
+          const w = sp.cols * SW + (sp.cols - 1) * GAP;
+          html += `
+            <g class="area-label">
+              <rect x="${sp.sx}" y="${sp.sy - 28}" width="${Math.min(w, 130)}" height="21" rx="5" fill="#0f172a"/>
+              <text x="${sp.sx + Math.min(w, 130)/2}" y="${sp.sy - 13.5}" text-anchor="middle" fill="#F7DC6F" font-size="11" font-weight="800">${sp.title}</text>
+            </g>
+          `;
+        });
+      }
+
+      // 78 Slots
+      state.slots.forEach(s => {
+        const st = getSlotStatus(s);
+        const dim = filterModel !== 'ALL' && s.model !== filterModel;
+        const fill = colorMode === 'model' ? (MODEL_COLORS[s.model] || '#2563eb') : st.color;
+        const boxBadge = s.boxType === 'Box Standar' ? 'S' : 'K';
+
+        html += `
+          <g class="slot-group" data-slot="${s.id}" onclick="openSlotModal('${s.id}')" opacity="${dim ? '0.24' : '1'}" filter="url(#boxShadow)">
+            <rect class="slot-rect" x="${s.x}" y="${s.y}" width="${SW}" height="${SH}" rx="5"
+                  fill="${fill}" stroke="#ffffff" stroke-width="1.4"/>
+            <text x="${s.x + SW/2}" y="${s.y + 13}" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">${s.id}</text>
+            <text x="${s.x + SW/2}" y="${s.y + 24}" text-anchor="middle" fill="#f8fafc" font-size="7.5" font-weight="600">${esc(s.model)}</text>
+            <text x="${s.x + SW/2}" y="${s.y + 34}" text-anchor="middle" fill="#f1f5f9" font-size="7.2" font-weight="700">${fmt(Math.round(st.boxes))}bx &bull; ${boxBadge}</text>
+          </g>
+        `;
+      });
+
+      // Trolley Sprite (hidden until animated)
+      html += `
+        <g id="trolleySprite" transform="translate(1003,218)" opacity="0">
+          <rect x="-15" y="-10" width="30" height="20" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="-9" y="-6" width="12" height="12" rx="2" fill="#f59e0b"/>
+          <line x1="15" y1="-7" x2="21" y2="-7" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+          <line x1="15" y1="7" x2="21" y2="7" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      `;
+
+      svg.innerHTML = html;
+
+      // Legend
+      const leg = document.getElementById('mapLegend');
+      if (colorMode === 'model') {
+        leg.innerHTML = Object.entries(MODEL_COLORS).map(([m, c]) =>
+          `<span class="legend-item"><span class="dot" style="background:${c}"></span>${m}</span>`
+        ).join('') + `<span class="muted">&bull; K = Box Kardus, S = Box Standar</span>`;
+      } else {
+        leg.innerHTML = `
+          <span class="legend-item"><span class="dot" style="background:#16a34a"></span>Aman (≥3 hr)</span>
+          <span class="legend-item"><span class="dot" style="background:#d97706"></span>Menipis (&lt;3 hr)</span>
+          <span class="legend-item"><span class="dot" style="background:#dc2626"></span>Kritis (&lt;1 hr)</span>
+          <span class="legend-item"><span class="dot" style="background:#94a3b8"></span>Kosong</span>
+          <span class="muted">&bull; K = Box Kardus, S = Box Standar</span>
+        `;
+      }
+    }
+
+    function zoomMap(delta) {
+      mapZoom = Math.min(2.0, Math.max(0.55, +(mapZoom + delta).toFixed(2)));
+      document.getElementById('mapZoomWrap').style.transform = `scale(${mapZoom})`;
+    }
+    function resetZoom() {
+      mapZoom = 1;
+      document.getElementById('mapZoomWrap').style.transform = 'scale(1)';
+    }
+    function toggleAreaLabels() {
+      showLabels = !showLabels;
+      document.getElementById('btnToggleLabels').textContent = showLabels ? '🏷 Sembunyikan Label Area' : '🏷 Tampilkan Label Area';
+      renderMap();
+    }
+
+    // Trolley Animation along Black Dotted Path
+    function slotToAislePath(slot) {
+      const cx = slot.x + SW / 2;
+      const cy = slot.y + SH / 2;
+      if (slot.area === 1) return [[368, 218], [368, cy], [cx, cy]];
+      if (slot.area === 2) return [[368, 218], [368, cy], [cx, cy]];
+      if (slot.area === 3) return [[718, 218], [718, cy], [cx, cy]];
+      return [[268, 218], [268, cy], [cx, cy]];
+    }
+    function animateTrolley(points, labelMsg) {
+      const sprite = document.getElementById('trolleySprite');
+      if (!sprite || points.length < 2) return;
+      if (trolleyAnimId) cancelAnimationFrame(trolleyAnimId);
+
+      const segs = [];
+      let totalLen = 0;
+      for (let i = 0; i < points.length - 1; i++) {
+        const [x1, y1] = points[i];
+        const [x2, y2] = points[i + 1];
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len > 0.1) { segs.push({ x1, y1, x2, y2, len, start: totalLen }); totalLen += len; }
+      }
+      if (!totalLen) return;
+
+      sprite.setAttribute('opacity', '1');
+      if (labelMsg) toast(labelMsg);
+      const duration = Math.min(4800, Math.max(1500, totalLen * 3.1));
+      const t0 = performance.now();
+
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = p < 0.5 ? 2*p*p : 1 - Math.pow(-2*p+2, 2)/2;
+        const dist = eased * totalLen;
+        let seg = segs[segs.length - 1];
+        for (const s of segs) { if (dist <= s.start + s.len) { seg = s; break; } }
+        const local = Math.min(1, Math.max(0, (dist - seg.start) / seg.len));
+        const x = seg.x1 + (seg.x2 - seg.x1) * local;
+        const y = seg.y1 + (seg.y2 - seg.y1) * local;
+        const ang = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1) * 180 / Math.PI;
+        sprite.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+        if (p < 1) {
+          trolleyAnimId = requestAnimationFrame(frame);
+        } else {
+          setTimeout(() => sprite.setAttribute('opacity', '0'), 900);
+        }
+      }
+      trolleyAnimId = requestAnimationFrame(frame);
+    }
+
+    function runDemoTrolley() {
+      const target = state.slots.find(s => s.id === 'A5-08') || state.slots[0];
+      const pts = [[1003, 246], [1003, 218], ...slotToAislePath(target)];
+      animateTrolley(pts, `🛒 Simulasi troli menuju slot ${target.id} (AREA ${target.area})`);
+    }
+    function runTxTrolley(type, slotA, slotB) {
+      if (type === 'TRF' && slotB) {
+        const pA = slotToAislePath(slotA).slice().reverse();
+        const pB = slotToAislePath(slotB);
+        animateTrolley([...pA, ...pB], `🛒 Troli transfer: ${slotA.id} → ${slotB.id}`);
+      } else if (type === 'OUT') {
+        const pA = slotToAislePath(slotA).slice().reverse();
+        animateTrolley([...pA, [384, 218], [384, 246]], `🛒 Troli supply: ${slotA.id} → Line Produksi`);
+      } else {
+        animateTrolley([[1003, 246], [1003, 218], ...slotToAislePath(slotA)], `🛒 Troli receiving: Dock → ${slotA.id}`);
+      }
+    }
+
+    // Slot Modal
+    function openSlotModal(id) {
+      const s = state.slots.find(x => x.id === id);
+      if (!s) return;
+      activeSlotId = id;
+      const st = getSlotStatus(s);
+      document.getElementById('smTitle').textContent = `Slot ${s.id} — ${s.partCode}`;
+      document.getElementById('smSub').textContent = `AREA ${s.area} • ${s.partName} • ${s.boxType}`;
+      document.getElementById('smSummary').innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;">
+          <span class="badge ${st.badge}">${st.label}</span>
+          <span><strong>Stok:</strong> ${fmt(s.stockPcs)} pcs (${fmt(st.boxes.toFixed(1))} box)</span>
+          <span>&bull; <strong>Estimasi:</strong> ${st.days >= 99 ? '∞' : st.days.toFixed(1)} hari</span>
+          <span>&bull; <strong>Total Berat:</strong> ${(s.stockPcs * s.weight).toFixed(1)} kg</span>
+        </div>
+      `;
+      document.getElementById('seId').value = s.id;
+      document.getElementById('seModel').value = s.model;
+      document.getElementById('sePartCode').value = s.partCode;
+      document.getElementById('sePartName').value = s.partName;
+      document.getElementById('seSupplier').value = s.supplier;
+      document.getElementById('seBoxType').value = s.boxType;
+      document.getElementById('seWeight').value = s.weight;
+      document.getElementById('seCycle').value = s.cycleTime;
+      document.getElementById('seShiftNeed').value = s.shiftNeed;
+      document.getElementById('seQtyPerBox').value = s.qtyPerBox;
+      document.getElementById('slotModal').classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    document.getElementById('slotEditForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const s = state.slots.find(x => x.id === document.getElementById('seId').value);
+      if (!s) return;
+      s.model = document.getElementById('seModel').value;
+      s.partCode = document.getElementById('sePartCode').value.trim();
+      s.partName = document.getElementById('sePartName').value.trim();
+      s.supplier = document.getElementById('seSupplier').value.trim();
+      s.boxType = document.getElementById('seBoxType').value;
+      s.weight = Math.max(0, parseFloat(document.getElementById('seWeight').value) || 0);
+      s.cycleTime = Math.max(0, parseInt(document.getElementById('seCycle').value, 10) || 0);
+      s.shiftNeed = Math.max(0, parseInt(document.getElementById('seShiftNeed').value, 10) || 0);
+      s.qtyPerBox = Math.max(1, parseInt(document.getElementById('seQtyPerBox').value, 10) || 1);
+      saveState();
+      populateSlotDropdowns();
+      renderMap();
+      renderDashboard();
+      closeModal('slotModal');
+      toast(`✅ Detail part slot ${s.id} disimpan.`);
+    });
+    function goSlotBast() {
+      closeModal('slotModal');
+      switchTab('bast');
+      document.getElementById('txSlot').value = activeSlotId;
+      syncQtyFromBoxes();
+      updateTxSlotHint();
+    }
+    function goSlotStockcard() {
+      closeModal('slotModal');
+      document.getElementById('scAreaFilter').value = 'ALL';
+      populateStockcardSelect();
+      document.getElementById('scSlotSelect').value = activeSlotId;
+      switchTab('stockcard');
+    }
+
+    // Slot Dropdowns
+    function populateSlotDropdowns() {
+      const opts = state.slots.map(s => `<option value="${s.id}">${s.id} — ${esc(s.partCode)} (${esc(s.partName)})</option>`).join('');
+      const txS = document.getElementById('txSlot');
+      const txT = document.getElementById('txTargetSlot');
+      const prevA = txS.value, prevB = txT.value;
+      txS.innerHTML = opts;
+      txT.innerHTML = opts;
+      if (prevA) txS.value = prevA;
+      if (prevB) txT.value = prevB;
+      else if (state.slots[1]) txT.value = state.slots[1].id;
+      populateStockcardSelect();
+    }
+
+    function populateStockcardSelect() {
+      const area = document.getElementById('scAreaFilter').value;
+      const sel = document.getElementById('scSlotSelect');
+      const prev = sel.value;
+      const list = area === 'ALL' ? state.slots : state.slots.filter(s => String(s.area) === area);
+      sel.innerHTML = list.map(s => `<option value="${s.id}">${s.id} — ${esc(s.partCode)} (${esc(s.model)})</option>`).join('');
+      if (prev && list.some(s => s.id === prev)) sel.value = prev;
+    }
+
+    // BAST Form Logic
+    function updateTxSlotHint() {
+      const s = state.slots.find(x => x.id === document.getElementById('txSlot').value);
+      const t = document.getElementById('txType').value;
+      document.getElementById('txTargetWrap').classList.toggle('hidden', t !== 'TRF');
+      document.getElementById('previewBastNo').textContent = nextBastNo(true);
+      if (t === 'IN') {
+        document.getElementById('sigLeftTitle').textContent = 'TTD Pengirim / PIC Gudang';
+        document.getElementById('sigRightTitle').textContent = 'TTD Penerima / PPIC';
+      } else {
+        document.getElementById('sigLeftTitle').textContent = 'TTD Menyerahkan / PPIC';
+        document.getElementById('sigRightTitle').textContent = 'TTD Penerima / PIC';
+      }
+      if (!s) return;
+      const st = getSlotStatus(s);
+      document.getElementById('txBoxType').value = s.boxType;
+      document.getElementById('txSlotHint').innerHTML =
+        `Slot <strong>${s.id}</strong> (AREA ${s.area}) &bull; <strong>${esc(s.partCode)}</strong> ${esc(s.partName)} &bull; Model ${esc(s.model)} &bull; Stok saat ini: <strong>${fmt(s.stockPcs)} pcs</strong> (${fmt(st.boxes.toFixed(1))} box @ ${s.qtyPerBox} pcs/box) &bull; Berat: ${s.weight} kg/pcs &bull; Cycle: ${s.cycleTime}s`;
+    }
+    function syncQtyFromBoxes() {
+      const s = state.slots.find(x => x.id === document.getElementById('txSlot').value);
+      if (!s) return;
+      const boxes = Math.max(0, parseInt(document.getElementById('txBoxes').value, 10) || 0);
+      document.getElementById('txQty').value = boxes * s.qtyPerBox;
+    }
+    document.getElementById('txType').addEventListener('change', () => {
+      const t = document.getElementById('txType').value;
+      const party = document.getElementById('txParty');
+      if (t === 'OUT') party.value = 'Line Produksi';
+      else if (t === 'TRF') party.value = 'Transfer Internal Gudang';
+      else if (t === 'ADJ') party.value = 'Stock Opname (STO)';
+      else if (party.value === 'Line Produksi') party.value = 'PT Golden';
+      updateTxSlotHint();
+    });
+    document.getElementById('txSlot').addEventListener('change', () => { syncQtyFromBoxes(); updateTxSlotHint(); });
+    document.getElementById('txBoxes').addEventListener('input', syncQtyFromBoxes);
+    document.getElementById('txPic').addEventListener('change', () => {
+      document.getElementById('txPicCustomWrap').classList.toggle('hidden', document.getElementById('txPic').value !== 'CUSTOM');
+    });
+
+    // Signature Pads (Touch + Mouse via Pointer Events)
+    const sigPads = {};
+    function initSigPad(id) {
+      const canvas = document.getElementById(id);
+      const ctx = canvas.getContext('2d');
+      const pad = { canvas, ctx, drawing: false, dirty: false };
+      sigPads[id] = pad;
+
+      function getPos(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        const p = getPos(e);
+        pad.drawing = true;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pad.drawing) return;
+        const p = getPos(e);
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        pad.dirty = true;
+      });
+      const end = () => { pad.drawing = false; };
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+    }
+    function resizeSigCanvases() {
+      ['sigLeft', 'sigRight'].forEach(id => {
+        const pad = sigPads[id];
+        if (!pad) return;
+        const c = pad.canvas;
+        const rect = c.getBoundingClientRect();
+        if (rect.width < 10) return;
+        const dpr = window.devicePixelRatio || 1;
+        const saved = pad.dirty ? c.toDataURL('image/png') : null;
+        c.width = Math.round(rect.width * dpr);
+        c.height = Math.round(rect.height * dpr);
+        pad.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (saved) {
+          const img = new Image();
+          img.onload = () => pad.ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          img.src = saved;
+        }
+      });
+    }
+    function clearSig(id) {
+      const pad = sigPads[id];
+      if (!pad) return;
+      const rect = pad.canvas.getBoundingClientRect();
+      pad.ctx.clearRect(0, 0, rect.width || pad.canvas.width, rect.height || pad.canvas.height);
+      pad.dirty = false;
+    }
+    function clearBothSigs() { clearSig('sigLeft'); clearSig('sigRight'); }
+
+    // Execute Transaction & Create BAST
+    function commitTransaction(tx) {
+      const s = state.slots.find(x => x.id === tx.slotId);
+      if (!s) return { ok: false, msg: 'Slot tidak ditemukan.' };
+      const qty = Math.max(0, Math.round(Number(tx.qty) || 0));
+      const boxes = +(qty / Math.max(1, s.qtyPerBox)).toFixed(2);
+      const t = tx.type;
+      let target = null;
+
+      if (t === 'OUT') {
+        if (qty <= 0 || s.stockPcs < qty) return { ok: false, msg: `Stok slot ${s.id} tidak cukup (${fmt(s.stockPcs)} pcs).` };
+        s.stockPcs -= qty;
+      } else if (t === 'IN') {
+        if (qty <= 0) return { ok: false, msg: 'Jumlah IN harus lebih dari 0.' };
+        s.stockPcs += qty;
+      } else if (t === 'TRF') {
+        target = state.slots.find(x => x.id === tx.targetSlotId);
+        if (!target || target.id === s.id) return { ok: false, msg: 'Pilih slot tujuan berbeda untuk TRF.' };
+        if (qty <= 0 || s.stockPcs < qty) return { ok: false, msg: `Stok slot asal ${s.id} tidak cukup.` };
+        s.stockPcs -= qty;
+        target.stockPcs += qty;
+      } else if (t === 'ADJ') {
+        s.stockPcs = qty;
+      }
+
+      const bastNo = nextBastNo(false);
+      const now = nowIso();
+      const rec = {
+        id: 'M-' + Date.now() + '-' + Math.floor(Math.random()*999),
+        time: now,
+        bastNo,
+        type: t,
+        slotId: s.id,
+        targetSlotId: target ? target.id : '',
+        partCode: s.partCode,
+        partName: s.partName,
+        model: s.model,
+        qty,
+        boxes,
+        boxType: tx.boxType || s.boxType,
+        party: tx.party,
+        pic: tx.pic,
+        ppic: tx.ppic,
+        notes: tx.notes || '',
+        balanceAfter: s.stockPcs
+      };
+      state.mutasi.push(rec);
+
+      // Pair entry for destination slot stockcard on TRF
+      if (target) {
+        state.mutasi.push({
+          ...rec,
+          id: rec.id + '-IN',
+          slotId: target.id,
+          targetSlotId: '',
+          partCode: target.partCode,
+          partName: target.partName,
+          model: target.model,
+          notes: `Transfer masuk dari ${s.id}. ${tx.notes || ''}`.trim(),
+          balanceAfter: target.stockPcs,
+          _isTrfDest: true
+        });
+      }
+
+      const bastDoc = { ...rec, sigLeft: tx.sigLeft || '', sigRight: tx.sigRight || '' };
+      state.bastList.push(bastDoc);
+      saveState();
+      return { ok: true, bastDoc, slotA: s, slotB: target };
+    }
+
+    document.getElementById('bastForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const picSel = document.getElementById('txPic').value;
+      const pic = picSel === 'CUSTOM' ? (document.getElementById('txPicCustom').value.trim() || 'Petugas') : picSel;
+      const tx = {
+        type: document.getElementById('txType').value,
+        slotId: document.getElementById('txSlot').value,
+        targetSlotId: document.getElementById('txTargetSlot').value,
+        boxType: document.getElementById('txBoxType').value,
+        qty: document.getElementById('txQty').value,
+        party: document.getElementById('txParty').value.trim(),
+        pic,
+        ppic: document.getElementById('txPpic').value.trim() || 'Arrofi',
+        notes: document.getElementById('txNotes').value.trim(),
+        sigLeft: sigPads.sigLeft && sigPads.sigLeft.dirty ? sigPads.sigLeft.canvas.toDataURL('image/png') : '',
+        sigRight: sigPads.sigRight && sigPads.sigRight.dirty ? sigPads.sigRight.canvas.toDataURL('image/png') : ''
+      };
+      const res = commitTransaction(tx);
+      if (!res.ok) { toast('❌ ' + res.msg); return; }
+
+      clearBothSigs();
+      document.getElementById('txNotes').value = '';
+      updateTxSlotHint();
+      renderDashboard();
+      renderHistory();
+      renderStockcard();
+      toast(`✅ BAST ${res.bastDoc.bastNo} berhasil diterbitkan!`);
+
+      if (document.getElementById('txAnimateMap').checked) {
+        switchTab('map');
+        setTimeout(() => runTxTrolley(tx.type, res.slotA, res.slotB), 180);
+      } else {
+        openBastPreview(res.bastDoc.bastNo);
+      }
+    });
+
+    // Quick Simulation Buttons
+    function simQuick(type, party) {
+      const candidates = type === 'OUT'
+        ? state.slots.filter(s => s.stockPcs >= s.qtyPerBox * 2)
+        : state.slots.filter(s => getSlotStatus(s).key !== 'aman');
+      const s = (candidates.length ? candidates : state.slots)[Math.floor(Math.random() * (candidates.length || state.slots.length))];
+      const picPool = ['Edy', 'Hildan', 'Repacking'];
+      const pic = picPool[Math.floor(Math.random() * picPool.length)];
+      const boxes = type === 'IN' ? 3 : 1;
+      const res = commitTransaction({
+        type, slotId: s.id, targetSlotId: '', boxType: s.boxType,
+        qty: s.qtyPerBox * boxes, party, pic, ppic: 'Arrofi',
+        notes: `Simulasi cepat ${type} (${party})`
+      });
+      if (!res.ok) { toast('⚠️ ' + res.msg); return; }
+      renderDashboard();
+      switchTab('map');
+      setTimeout(() => runTxTrolley(type, res.slotA, null), 160);
+    }
+
+    // Stockcard Digital
+    function renderStockcard() {
+      const sel = document.getElementById('scSlotSelect');
+      if (!sel.value) populateStockcardSelect();
+      const s = state.slots.find(x => x.id === sel.value);
+      if (!s) return;
+      const st = getSlotStatus(s);
+      document.getElementById('scHeaderInfo').innerHTML = `
+        <strong>${esc(s.id)} (AREA ${s.area})</strong> &bull; Kode: <strong>${esc(s.partCode)}</strong> &bull; ${esc(s.partName)} &bull; Model: <strong>${esc(s.model)}</strong><br>
+        Supplier: ${esc(s.supplier)} &bull; Kemasan: ${esc(s.boxType)} (${s.qtyPerBox} pcs/box) &bull; Berat: ${s.weight} kg/pcs &bull; Cycle: ${s.cycleTime}s &bull; Kebutuhan: ${s.shiftNeed} pcs/shift<br>
+        Saldo Terkini: <strong>${fmt(s.stockPcs)} pcs (${fmt(st.boxes.toFixed(1))} box)</strong> &nbsp;<span class="badge ${st.badge}">${st.label}</span>
+      `;
+      const rows = state.mutasi.filter(m => m.slotId === s.id);
+      const tbody = document.getElementById('scTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="muted" style="text-align:center; padding:18px;">Belum ada mutasi tercatat pada slot ${esc(s.id)}. Saldo saat ini ${fmt(s.stockPcs)} pcs.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(m => {
+        const isIn = m.type === 'IN' || m._isTrfDest;
+        const isOut = m.type === 'OUT' || (m.type === 'TRF' && !m._isTrfDest);
+        const balBox = (m.balanceAfter / Math.max(1, s.qtyPerBox)).toFixed(1);
+        return `
+          <tr>
+            <td>${fmtTime(m.time)}</td>
+            <td>${esc(m.bastNo)}</td>
+            <td><span class="badge ${m.type==='IN'?'b-ok':m.type==='OUT'?'b-warn':m.type==='TRF'?'b-info':'b-accent'}">${m._isTrfDest ? 'TRF-IN' : m.type}</span></td>
+            <td>${esc(m.party)}${m.notes ? ` — <span class="muted">${esc(m.notes)}</span>` : ''}</td>
+            <td>${esc(m.pic)} / ${esc(m.ppic)}</td>
+            <td class="num">${isIn ? fmt(m.qty) : '-'}</td>
+            <td class="num">${isOut ? fmt(m.qty) : '-'}</td>
+            <td class="num"><strong>${fmt(m.balanceAfter)}</strong></td>
+            <td class="num">${balBox}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // History & BAST Archive
+    function switchHistorySub(sub) {
+      document.getElementById('subLogBtn').classList.toggle('btn-primary', sub === 'log');
+      document.getElementById('subBastBtn').classList.toggle('btn-primary', sub === 'bast');
+      document.getElementById('histLogPanel').classList.toggle('hidden', sub !== 'log');
+      document.getElementById('histBastPanel').classList.toggle('hidden', sub !== 'bast');
+      renderHistory();
+    }
+    function renderHistory() {
+      const fType = document.getElementById('logTypeFilter').value;
+      const q = document.getElementById('logSearch').value.trim().toLowerCase();
+      const rows = state.mutasi.filter(m => !m._isTrfDest).filter(m => {
+        if (fType !== 'ALL' && m.type !== fType) return false;
+        if (!q) return true;
+        return [m.bastNo, m.slotId, m.partCode, m.partName, m.party, m.pic, m.ppic, m.notes].join(' ').toLowerCase().includes(q);
+      }).reverse();
+
+      const tbody = document.getElementById('histTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="muted" style="text-align:center; padding:18px;">Tidak ada mutasi yang cocok.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(m => `
+          <tr>
+            <td>${fmtTime(m.time)}</td>
+            <td>${esc(m.bastNo)}</td>
+            <td><span class="badge ${m.type==='IN'?'b-ok':m.type==='OUT'?'b-warn':m.type==='TRF'?'b-info':'b-accent'}">${m.type}</span></td>
+            <td><strong>${esc(m.slotId)}</strong>${m.targetSlotId ? ' → ' + esc(m.targetSlotId) : ''}</td>
+            <td>${esc(m.partCode)} <span class="muted">${esc(m.partName)}</span></td>
+            <td class="num">${fmt(m.qty)}</td>
+            <td class="num">${m.boxes}</td>
+            <td>${esc(m.party)}</td>
+            <td>${esc(m.pic)} / ${esc(m.ppic)}</td>
+            <td class="no-print"><button class="btn btn-sm" type="button" onclick="openBastPreview('${esc(m.bastNo)}')">BAST</button></td>
+          </tr>
+        `).join('');
+      }
+
+      const grid = document.getElementById('bastArchiveGrid');
+      const bastArr = state.bastList.slice().reverse();
+      grid.innerHTML = bastArr.length ? bastArr.map(b => `
+        <div class="bast-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${esc(b.bastNo)}</strong>
+            <span class="badge ${b.type==='IN'?'b-ok':b.type==='OUT'?'b-warn':b.type==='TRF'?'b-info':'b-accent'}">${b.type}</span>
+          </div>
+          <div class="card-sub">${fmtTime(b.time)}</div>
+          <div><strong>${esc(b.slotId)}${b.targetSlotId ? ' → ' + esc(b.targetSlotId) : ''}</strong> &bull; ${esc(b.partCode)}</div>
+          <div>${fmt(b.qty)} pcs (${b.boxes} ${esc(b.boxType)})</div>
+          <div class="card-sub">${esc(b.party)} &bull; PIC: ${esc(b.pic)} | PPIC: ${esc(b.ppic)}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+            <span class="badge ${b.sigLeft || b.sigRight ? 'b-ok' : 'b-empty'}">${b.sigLeft || b.sigRight ? 'Bertanda Tangan' : 'Tanpa TTD'}</span>
+            <button class="btn btn-sm btn-primary" type="button" onclick="openBastPreview('${esc(b.bastNo)}')">Buka / Cetak</button>
+          </div>
+        </div>
+      `).join('') : `<div class="muted">Belum ada dokumen BAST tersimpan.</div>`;
+    }
+
+    // BAST Print Preview
+    function openBastPreview(bastNo) {
+      const b = state.bastList.find(x => x.bastNo === bastNo);
+      if (!b) { toast('Dokumen BAST tidak ditemukan.'); return; }
+      const leftLabel = b.type === 'IN' ? 'Yang Menyerahkan (PIC)' : 'Yang Menyerahkan (PPIC)';
+      const rightLabel = b.type === 'IN' ? 'Yang Menerima (PPIC)' : 'Yang Menerima (PIC)';
+      const leftName = b.type === 'IN' ? b.pic : b.ppic;
+      const rightName = b.type === 'IN' ? b.ppic : b.pic;
+
+      document.getElementById('bastDocContainer').innerHTML = `
+        <div class="bast-doc">
+          <div class="bast-doc-header">
+            <h2 style="font-size:17px; margin-bottom:2px;">PT. KITADA MANUFACTURING INDONESIA</h2>
+            <div style="font-size:12px;">BERITA ACARA SERAH TERIMA (BAST) MATERIAL &amp; STOCKCARD</div>
+            <div style="font-size:12px; font-weight:700; margin-top:4px;">No. ${esc(b.bastNo)}</div>
+          </div>
+          <table class="bast-doc-table">
+            <tr><th style="width:32%;">Tanggal / Waktu</th><td>${fmtTime(b.time)} WIB</td></tr>
+            <tr><th>Jenis Transaksi</th><td><strong>${esc(b.type)}</strong></td></tr>
+            <tr><th>Slot Gudang</th><td>${esc(b.slotId)}${b.targetSlotId ? ' → ' + esc(b.targetSlotId) : ''}</td></tr>
+            <tr><th>Model / Kode / Nama Part</th><td>${esc(b.model)} / ${esc(b.partCode)} — ${esc(b.partName)}</td></tr>
+            <tr><th>Jumlah Serah Terima</th><td><strong>${fmt(b.qty)} pcs</strong> (${b.boxes} ${esc(b.boxType)})</td></tr>
+            <tr><th>Supplier / Tujuan</th><td>${esc(b.party)}</td></tr>
+            <tr><th>Catatan</th><td>${esc(b.notes || '-')}</td></tr>
+          </table>
+          <div class="bast-doc-sigs">
+            <div>
+              <div style="font-weight:700;">${leftLabel}</div>
+              ${b.sigLeft ? `<img src="${b.sigLeft}" alt="TTD Kiri">` : `<div style="height:82px; border-bottom:1px solid #334155; margin:6px 16px;"></div>`}
+              <div style="font-weight:700; margin-top:4px;">(${esc(leftName)})</div>
+            </div>
+            <div>
+              <div style="font-weight:700;">${rightLabel}</div>
+              ${b.sigRight ? `<img src="${b.sigRight}" alt="TTD Kanan">` : `<div style="height:82px; border-bottom:1px solid #334155; margin:6px 16px;"></div>`}
+              <div style="font-weight:700; margin-top:4px;">(${esc(rightName)})</div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('bastPreviewModal').classList.add('open');
+    }
+    function printBast() {
+      document.body.classList.add('printing-bast');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-bast'), 400);
+    }
+
+    // Export CSV & Backup JSON
+    function csvCell(v) {
+      const s = String(v ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function exportStockcardCSV() {
+      const slotId = document.getElementById('scSlotSelect').value;
+      const rows = state.mutasi.filter(m => m.slotId === slotId);
+      const lines = [['Waktu','No BAST','Jenis','Slot','Kode Part','Pihak','PIC','PPIC','Qty','Saldo Akhir','Catatan'].map(csvCell).join(',')];
+      rows.forEach(m => lines.push([fmtTime(m.time), m.bastNo, m._isTrfDest ? 'TRF-IN' : m.type, m.slotId, m.partCode, m.party, m.pic, m.ppic, m.qty, m.balanceAfter, m.notes].map(csvCell).join(',')));
+      downloadBlob('\uFEFF' + lines.join('\r\n'), `Stockcard_${slotId}_${todayStamp()}.csv`, 'text/csv;charset=utf-8;');
+    }
+    function exportMutasiCSV() {
+      const rows = state.mutasi.filter(m => !m._isTrfDest);
+      const lines = [['Waktu','No BAST','Jenis','Slot Asal','Slot Tujuan','Model','Kode Part','Nama Part','Qty Pcs','Box','Jenis Box','Pihak','PIC','PPIC','Catatan'].map(csvCell).join(',')];
+      rows.forEach(m => lines.push([fmtTime(m.time), m.bastNo, m.type, m.slotId, m.targetSlotId, m.model, m.partCode, m.partName, m.qty, m.boxes, m.boxType, m.party, m.pic, m.ppic, m.notes].map(csvCell).join(',')));
+      downloadBlob('\uFEFF' + lines.join('\r\n'), `LogMutasi_GudangCard_${todayStamp()}.csv`, 'text/csv;charset=utf-8;');
+    }
+    function exportBackupJSON() {
+      downloadBlob(JSON.stringify(state, null, 2), `GudangCard_Backup_${todayStamp()}.json`, 'application/json');
+      toast('💾 Backup JSON diunduh.');
+    }
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.slots) || parsed.slots.length !== 78) throw new Error('Format bukan backup 78 slot GudangCard.');
+          state = parsed;
+          saveState();
+          populateSlotDropdowns();
+          renderDashboard();
+          renderMap();
+          renderStockcard();
+          renderHistory();
+          closeModal('settingsModal');
+          toast('✅ Backup berhasil dipulihkan.');
+        } catch (err) { toast('❌ Gagal import: ' + err.message); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+    function resetSimulation() {
+      if (!confirm('Reset seluruh data simulasi, stockcard, dan arsip BAST ke data awal?')) return;
+      state = createInitialState();
+      saveState();
+      populateSlotDropdowns();
+      renderDashboard();
+      renderMap();
+      renderStockcard();
+      renderHistory();
+      closeModal('settingsModal');
+      toast('🔄 Data simulasi berhasil direset.');
+    }
+    function updateShiftConfig() {
+      state.config.shiftsPerDay = parseInt(document.getElementById('cfgShifts').value, 10) || 2;
+      saveState();
+      renderDashboard();
+      renderMap();
+      renderStockcard();
+      toast(`⚙️ Perhitungan hari stok diubah ke ${state.config.shiftsPerDay} shift/hari.`);
+    }
+
+    // Theme Toggle
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('btn-theme').textContent = t === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+      localStorage.setItem(THEME_KEY, t);
+      if (document.getElementById('view-map').classList.contains('active')) renderMap();
+    }
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+    document.getElementById('btn-settings').addEventListener('click', () => {
+      document.getElementById('cfgShifts').value = String(state.config.shiftsPerDay || 2);
+      const swOk = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
+      document.getElementById('pwaStatus').textContent = swOk
+        ? 'Offline SW Aktif • Data tersimpan di localStorage'
+        : 'Online Mode • Deploy HTTPS / GitHub Pages untuk mengaktifkan SW';
+      document.getElementById('settingsModal').classList.add('open');
+    });
+
+    // PWA Install Prompt & Service Worker
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btn-install').classList.add('show');
+    });
+    document.getElementById('btn-install').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') toast('🎉 GudangCard sedang dipasang!');
+      deferredInstallPrompt = null;
+      document.getElementById('btn-install').classList.remove('show');
+    });
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('btn-install').classList.remove('show');
+      toast('✅ GudangCard PWA berhasil dipasang!');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .catch((err) => console.warn('SW register gagal:', err));
+      });
+    }
+
+    // Boot
+    state = loadState();
+    initSigPad('sigLeft');
+    initSigPad('sigRight');
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    populateSlotDropdowns();
+    syncQtyFromBoxes();
+    updateTxSlotHint();
+    renderDashboard();
+    renderMap();
+    renderStockcard();
+    renderHistory();
+    window.addEventListener('resize', resizeSigCanvases);
+  </script>
+</body>
+</html>

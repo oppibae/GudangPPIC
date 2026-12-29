@@ -1,0 +1,20 @@
+{
+  "name": "GudangCard PWA — Simulasi Gudang Material",
+  "short_name": "GudangCard",
+  "description": "Simulasi gudang material 78 slot L-Terbalik, Stockcard digital, dan BAST serah terima PT. Kitada Manufacturing Indonesia.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-fg.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
